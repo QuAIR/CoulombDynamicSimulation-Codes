@@ -1,0 +1,17 @@
+name = "CoulombDynamics"
+defaultTargets = ["CoulombDynamics", "Results"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "QuantumAlg"
+git = "https://github.com/QudeLeap/Lean-QuantumAlg.git"
+rev = "3.5.2"
+
+[[lean_lib]]
+name = "CoulombDynamics"
+globs = ["CoulombDynamics.+"]
+
+[[lean_lib]]
+name = "Results"
