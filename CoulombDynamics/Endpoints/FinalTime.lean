@@ -42,7 +42,7 @@ theorem fullTable (hg : 1 ≤ g) (C : ℕ) :
       let L := budgetLog n m T ε
       FiniteProgram Labelled (lab p T : Op n m g) ε (n*r L) .full p T r L
         ⌊(r L:ℝ)*budget n m p T*depthFactor C n L⌋₊ := by
-  obtain ⟨r,⟨f⟩⟩ := (Maker.generators hg C).1
+  obtain ⟨r,⟨f⟩⟩ := Maker.fullGenerator hg C
   refine ⟨guardedRate r,?_⟩
   intro n m p T ε hi
   let a := fun i => DyadicSample.ofFloor i ε
@@ -57,7 +57,7 @@ theorem directScan (hg : 1 ≤ g) (C : ℕ) :
       let L := budgetLog n m T ε
       FiniteProgram Labelled (lab p T : Op n m g) ε (r L) .scan p T r L
         ⌊n*gateBound (r L) n m p T⌋₊ := by
-  obtain ⟨r,⟨f⟩⟩ := (Maker.generators hg C).2.1
+  obtain ⟨r,⟨f⟩⟩ := Maker.scanGenerator hg C
   refine ⟨guardedRate r,?_⟩
   intro n m p T ε hi
   let a := fun i => DyadicSample.ofFloor i ε
@@ -73,7 +73,7 @@ theorem antisymmetricPairs (hg : 1 ≤ g) (C c : ℕ) :
       let L := budgetLog n m T ε
       FiniteProgram (Paired e) (lab p T : Op n m g) ε (r L) .borrowed p T r L
         ⌊gateBound (r L) n m p T⌋₊ := by
-  obtain ⟨r,⟨f⟩⟩ := (Maker.generators hg C).2.2.1 c
+  obtain ⟨r,⟨f⟩⟩ := Maker.pairGenerator hg C c
   refine ⟨guardedRate r,?_⟩
   intro n m k p T ε hi hk e
   let a := fun i => DyadicSample.ofFloor i ε
@@ -89,7 +89,7 @@ theorem fermions (hg : 1 ≤ g) (C : ℕ) :
       let L := budgetLog n m T ε
       FiniteProgram Alternating (lab p T : Op n m g) ε (r L) .borrowed p T r L
         ⌊gateBound (r L) n m p T⌋₊ := by
-  obtain ⟨r,⟨f⟩⟩ := (Maker.generators hg C).2.2.2
+  obtain ⟨r,⟨f⟩⟩ := Maker.fermionGenerator hg C
   refine ⟨guardedRate r,?_⟩
   intro n m p T ε hi
   let a := fun i => DyadicSample.ofFloor i ε

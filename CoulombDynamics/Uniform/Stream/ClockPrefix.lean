@@ -5,8 +5,8 @@ public import CoulombDynamics.Uniform.Stream.ClockStep
 /-!
 # Sequential delay input and the regular special case
 
-A source item contains one integer delivered by the time oracle. Its
-duration is retained here only for the proof. The machine carries one
+Each item has a clock sample and an independent integer for selecting
+the laboratory routine. The duration is proof data. The machine carries one
 integer from one item to the next. Theorems apply at every cut, with
 no rescanning of any previous delay.
 -/
@@ -20,6 +20,7 @@ structure Item (b a : ℕ) where
   delay : ℝ
   positive : 0 < delay
   sample : DyadicSample (b+a+1) delay
+  selector : ℤ
 
 variable {b a L k x K : ℕ} {t h : ℝ}
 

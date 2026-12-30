@@ -4,6 +4,7 @@ import Results
 
 open CoulombDynamics
 
+#check FinalTime.simulations
 #check FinalTime.fullTable
 #check FinalTime.antisymmetricPairs
 #check FinalTime.fermions
@@ -15,6 +16,34 @@ open CoulombDynamics
 #check Returns.clusteredComparison
 #check Returns.unboundedComparison
 #check FinalTime.Maker.generators
+#check FinalTime.online
+#check Returns.online
+#check Returns.absolute
+#check FinalTime.prepared
+#check Returns.prepared
+#check Uniform.Reading.observe
+#check FinalTime.shared
+#check FinalTime.listed
+#check Returns.shared
+#check Uniform.Clock.Board.same_words
+#check Uniform.Startup.configure
+#check Uniform.Startup.configureCuts
+#check Uniform.Clock.AbsoluteReadout.stamped
+#check Workspace.Borrow.ColorMeter.embedded
+#check Uniform.Field.Selection.both
+#check Workspace.Borrow.Listing.InPlace.directory_marked
+#check Returns.onlineComparison
+#check Returns.preparedComparison
+#check Uniform.Clock.Cluster.Periodic.serviced
+#check Uniform.Clock.Board.fees_cover
+#check Returns.matchingWord
+#check Returns.irregularWord
+#check Returns.RunSpec.at_prefix
+#check FinalTime.Performs.owned
+#check Returns.RunSpec.owned
+#check FinalTime.Performs.nativeTrace
+#check Returns.RunSpec.nativeTrace
+#check Execution.Native.reflects
 
 open CoulombDynamics.Execution
 open CoulombDynamics.Fermion
@@ -84,6 +113,35 @@ theorem controlled_phase :
     change ket x y = -ket x y
     simp [ket_apply,hne]
 
+theorem ordered_controlled_word :
+    (Native.circuit (Native.physical (Code.compile phaseCheck))).nativeWord =
+      (Code.compile phaseCheck).map Native.instruction :=
+  Native.ordered _
+
+def transparentPair (e : Fin 2 ↪ Fin 2) : Gate (Fin 2) :=
+  ⟨⟨2,Or.inr rfl,1,(unitaryGroup _ ℂ).one_mem⟩,e⟩
+
+/-- Even a pair of identity operations on the same two wires has two
+different native descriptions if we reverse the argument order. -/
+example :
+    let a := transparentPair (Function.Embedding.refl _)
+    let b := transparentPair (Equiv.swap 0 1).toEmbedding
+    Program.eval [a] = Program.eval [b] ∧
+    (Native.circuit (Native.physical [a])).nativeWord ≠
+      (Native.circuit (Native.physical [b])).nativeWord := by
+  intro a b
+  constructor
+  · rw [Program.eval_singleton,Program.eval_singleton]
+    exact (place_one (Function.Embedding.refl (Fin 2))).trans
+      (place_one (Equiv.swap (0 : Fin 2) 1).toEmbedding).symm
+  intro he
+  have h : a = b := List.singleton_inj.mp (Native.reflects he)
+  let first := fun g : Gate (Fin 2) =>
+    g.wires ⟨0,by have := g.token.legal; omega⟩
+  have hf : (0:Fin 2) = Equiv.swap (0:Fin 2) 1 0 := congrArg first h
+  rw [Equiv.swap_apply_left] at hf
+  exact zero_ne_one hf
+
 theorem same_native_program :
     QuantumAlg.Algorithm.Solves
       (QuantumAlg.UnitaryExecution.Owned.algorithm
@@ -92,5 +150,13 @@ theorem same_native_program :
         (place (Address.number Two).toEmbedding (Code.eval phaseCheck))
         (place_unitary _ (Code.unitary phaseCheck)) (Code.compile phaseCheck).length) :=
   Native.named_solves _ _ (Code.unitary phaseCheck) rfl
+
+/-- Two accurate readings of consecutive integer times can produce
+different signed answers for two equal gaps. -/
+theorem independent_answers :
+    |(1:ℝ) - Model.gridValue 2 3| ≤ Frame.unitError 2 ∧
+    |(2:ℝ) - Model.gridValue 2 9| ≤ Frame.unitError 2 ∧
+    Uniform.stampDiff 0 3 = 1 ∧ Uniform.stampDiff 3 9 = 2 := by
+  norm_num [Model.gridValue,Frame.unitError,Uniform.stampDiff]
 
 end CoulombDynamics.Tests

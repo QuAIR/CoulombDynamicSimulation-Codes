@@ -29,7 +29,7 @@ theorem irregularUpper (hg : 1 ≤ g) (C : ℕ) :
       ∀ gaps : List ℝ, 1 ≤ gaps.length → (∀ t ∈ gaps, 0 < t) →
         let L := outputLog n m gaps.sum (ε/2) gaps.length
         FiniteProgram P n m g b ε gaps (r L) (overhead r) (charge r) L := by
-  obtain ⟨r,⟨gen⟩⟩ := (FinalTime.Maker.generators hg C).2.2.2
+  obtain ⟨r,⟨gen⟩⟩ := FinalTime.Maker.fermionGenerator hg C
   refine ⟨Clock.allKeys r,?_⟩
   intro n m P ε hn hm ha b he he' gaps hk pos
   have hi : FinalTime.Instance P n m C gaps.sum ε :=
@@ -44,7 +44,7 @@ theorem upper (hg : 1 ≤ g) (C : ℕ) :
       1 ≤ K → 0 < h →
         let L := outputLog n m (K*h) (ε/2) K
         FiniteProgram P n m g b ε (List.replicate K h) (r L) (overhead r) (charge r) L := by
-  obtain ⟨r,⟨gen⟩⟩ := (FinalTime.Maker.generators hg C).2.2.2
+  obtain ⟨r,⟨gen⟩⟩ := FinalTime.Maker.fermionGenerator hg C
   refine ⟨Clock.allKeys r,?_⟩
   intro n m K P ε h hn hm ha b he he' hk hh
   have hi : FinalTime.Instance P n m C (K*h) ε := ⟨ha,hn,hm,by positivity,he,he'⟩
@@ -97,7 +97,7 @@ theorem clusteredComparison (hg : 1 ≤ g) (C : ℕ) :
         ∀ P : Parameters, P.side = (s:ℝ)^2 → P.Admissible (s^6) C → ∀ b : Picture,
           Example.Benchmark r P s g ε b ∧ Example.Separated P s g b ε r := by
   obtain ⟨c,ε₀,n₀,hr⟩ := lowerRange_exists g C hg
-  obtain ⟨r,⟨gen⟩⟩ := (FinalTime.Maker.generators hg C).2.2.2
+  obtain ⟨r,⟨gen⟩⟩ := FinalTime.Maker.fermionGenerator hg C
   have hs := Clock.overheadFamily gen
   refine ⟨ε₀,Clock.allKeys r,hr.2.1,hr.2.2.1,?_⟩
   intro ε he he'

@@ -22,7 +22,7 @@ variable {n m g C L a K : ℕ} {P : Parameters} {T ε : ℝ} {r : Overhead}
 theorem laboratory_calls (hs : FermionFamily g C r) (hi : FinalTime.Instance P n m C T ε)
     (hk : 1 ≤ K) (hL : L = outputLog n m T (ε/2) K) :
     ∃ F : Body (Register n m g (r L)), Handles P T ε K r L F ∧
-      ∀ h, 0 < h → h ≤ T → Program.Printable (r L) (F h).emit := by
+      ∀ h, 0 < h → h ≤ T → ∀ i, Program.Printable (r L) (F h i).emit := by
   have he := hi.accuracy
   have he' := hi.tol
   have hlog := (outputLog_sufficient n m hi.time (by linarith : 0 < ε/2) hk).trans hL.ge
@@ -38,7 +38,7 @@ theorem laboratory_calls (hs : FermionFamily g C r) (hi : FinalTime.Instance P n
       exact ⟨⟨hp,hg,x.bound⟩,hsrc⟩
     exact ⟨.leaf [],fun h₁ h₂ => (ok ⟨h₁,h₂⟩).elim⟩
   choose F hF using aux
-  exact ⟨F,fun h h₁ h₂ => (hF h h₁ h₂).1,fun h h₁ h₂ => (hF h h₁ h₂).2⟩
+  exact ⟨fun h _ => F h,fun h h₁ h₂ _ => (hF h h₁ h₂).1,fun h h₁ h₂ _ => (hF h h₁ h₂).2⟩
 
 theorem execute (hs : FermionFamily g C r) (hi : FinalTime.Instance P n m C T ε) (hk : 1 ≤ K) :
     let L := outputLog n m T (ε/2) K
@@ -61,7 +61,7 @@ theorem execute (hs : FermionFamily g C r) (hi : FinalTime.Instance P n m C T ε
 
 def schedule (L a : ℕ) (gaps : List ℝ) (pos : ∀ h ∈ gaps, 0 < h)
     (s : ∀ t : ℝ, Supply P t) : List (Item (L+7) a) :=
-  gaps.attach.map fun x => ⟨x.val,pos x.val x.property,(s x.val).time (L+7+a+1)⟩
+  gaps.attach.map fun x => ⟨x.val,pos x.val x.property,(s x.val).time (L+7+a+1),0⟩
 
 theorem schedule_delays (L a : ℕ) (gaps : List ℝ) (pos : ∀ h ∈ gaps, 0 < h)
     (s : ∀ t : ℝ, Supply P t) : (schedule L a gaps pos s).map Item.delay = gaps := by

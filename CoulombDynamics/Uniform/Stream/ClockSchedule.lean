@@ -21,7 +21,7 @@ variable {n m g C L a K : ℕ} {P : Parameters} {T ε δ : ℝ} {r : Overhead}
 
 def Handles (P : Parameters) (T ε : ℝ) (K : ℕ) (r : Overhead) (L : ℕ)
     (F : Body (Register n m g (r L))) :=
-  ∀ h, 0 < h → h ≤ T → Suitable P h (ε/2/K) r L (F h)
+  ∀ h, 0 < h → h ≤ T → ∀ i, Suitable P h (ε/2/K) r L (F h i)
 
 theorem pass_le (hi : FinalTime.Instance P n m C T ε) (hk : 1 ≤ K) (hk' : K ≤ 2^a)
     (hL : outputLog n m T (ε/2) K ≤ L) (F : Body (Register n m g (r L)))
@@ -66,10 +66,10 @@ theorem precision (hi : FinalTime.Instance P n m C T ε)
   exact (clock_cost K L (L+7) a).2.trans (Nat.mul_le_mul_left _ (by omega))
 
 theorem source (F : Body (Register n m g (r L))) (items : List (Item (L+7) a))
-    (ht : elapsed items = T) (hs : ∀ h, 0 < h → h ≤ T → Program.Printable (r L) (F h).emit) :
+    (ht : elapsed items = T) (hs : ∀ h, 0 < h → h ≤ T → ∀ i, Program.Printable (r L) (F h i).emit) :
     Approved (r L) F items := by
   intro v hv
-  refine hs v.delay v.positive ?_
+  refine hs v.delay v.positive ?_ v.selector
   rw [← ht]
   obtain ⟨u,w,he⟩ := List.append_of_mem hv
   have hh : elapsed items = elapsed u + (v.delay + elapsed w) := by simp [he,elapsed]

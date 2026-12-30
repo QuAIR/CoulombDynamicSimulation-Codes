@@ -22,14 +22,14 @@ open CoulombDynamics.Frame (DyadicSample physicalPrefactor)
 variable {n m g C L a k z : ℕ} {P : Parameters} {t T δ : ℝ} {r : Overhead}
     {W : Type} {mode : Picture}
 
-abbrev Body (W : Type) := ℝ → Stream (Gate W)
+abbrev Body (W : Type) := ℝ → ℤ → Stream (Gate W)
 
-def request (F : Body W) (v : Item (L+7) a) : Request W := (word v,F v.delay)
+def request (F : Body W) (v : Item (L+7) a) : Request W := (word v,F v.delay v.selector)
 
 def requests (F : Body W) (items : List (Item (L+7) a)) := items.map (request F)
 
 def Approved (width : ℕ) (F : Body W) (items : List (Item (L+7) a)) :=
-  ∀ v ∈ items, Program.Printable width (F v.delay).emit
+  ∀ v ∈ items, Program.Printable width (F v.delay v.selector).emit
 
 structure Ledger (D : Reader (Register n m g (r L))) (F : Body (Register n m g (r L)))
     (P : Parameters) (mode : Picture) (δ t : ℝ) (z : ℕ) (items : List (Item (L+7) a))
@@ -52,7 +52,7 @@ theorem ledger (hn : 1 ≤ n) (hm : 1 ≤ m) (ha : P.Admissible n C)
     (hd : 0 < δ) (hd' : δ < 1/2) (hL : budgetLog n m T (δ/3) ≤ L)
     (hT : T ≤ 2^L) (f : DyadicSample (L+7) (physicalPrefactor P)) (mode : Picture)
     (F : Body (Register n m g (r L)))
-    (hF : ∀ h, 0 < h → h ≤ T → Suitable P h δ r L (F h))
+    (hF : ∀ h, 0 < h → h ≤ T → ∀ i, Suitable P h δ r L (F h i))
     (items : List (Item (L+7) a)) (ht : t+elapsed items ≤ T)
     (hk : k+items.length ≤ 2^a) (hz : Acc (L+7+a+1) t k z) :
     ∃ l : Run n m g (r L),
@@ -77,7 +77,7 @@ theorem ledger (hn : 1 ≤ n) (hm : 1 ≤ m) (ha : P.Admissible n C)
     let u := D.reading z q
     let s := D.render u q.2
     obtain ⟨l,hl⟩ := ih (t:=t+v.delay) ht (by omega : k+1+items.length ≤ 2^a) hs.acc
-    obtain ⟨hc,hg,hb⟩ := rendered hn hm ht' hv' hh hd hd' hL hs f mode (hF _ hv' hv)
+    obtain ⟨hc,hg,hb⟩ := rendered hn hm ht' hv' hh hd hd' hL hs f mode (hF _ hv' hv v.selector)
     have hi : FinalTime.Instance P n m C v.delay (δ/3) :=
       ⟨ha,hn,hm,hv'.le,by linarith,by linarith⟩
     have hx : Checked D.cap D.rate (volume n (gateBound (overhead r L) n m P v.delay))

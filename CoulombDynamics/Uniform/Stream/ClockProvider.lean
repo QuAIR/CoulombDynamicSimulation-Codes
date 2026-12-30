@@ -72,26 +72,26 @@ theorem Valid.call (hF : Valid P T (δ/3) F)
     hb.mono le_rfl le_rfl (Nat.mul_le_mul_right _ (Nat.succ_le_succ (volume_mono _ hc)))⟩,hsrc⟩
 
 def consult (F : Provider n m g C L r) (s : ∀ h : ℝ, Supply P h) :
-    Body (Register n m g (r L)) := fun h => F (toKey C L ((s h).time (fine C L)).code)
+    Body (Register n m g (r L)) := fun h _ => F (toKey C L ((s h).time (fine C L)).code)
 
 theorem Valid.consult_le {F : Provider n m g C L r} (hF : Valid P T (ε/2/K/3) F)
     (hi : FinalTime.Instance P n m C T ε) (hk : 1 ≤ K)
     (hL : outputLog n m T (ε/2) K ≤ L) (s : ∀ h : ℝ, Supply P h) :
     Handles P T ε K r L (Clock.consult F s) ∧
-      ∀ h, 0 < h → h ≤ T → Program.Printable (r L) (Clock.consult F s h).emit := by
+      ∀ h, 0 < h → h ≤ T → ∀ i, Program.Printable (r L) (Clock.consult F s h i).emit := by
   have he := hi.accuracy
   have he' := hi.tol
   have hlog := (outputLog_sufficient n m hi.time (by linarith : 0 < ε/2) hk).trans hL
   obtain ⟨hd,hd'⟩ := per_cut hk (by linarith : 0 < ε/2) (by linarith)
   have hcall (h : ℝ) (hh : 0 < h) (hu : h ≤ T) :=
     hF.call hi.electrons hi.cutoff hi.admissible hd hd' hlog hh.le hu ((s h).time _)
-  exact ⟨fun h hh hu => (hcall h hh hu).1,fun h hh hu => (hcall h hh hu).2⟩
+  exact ⟨fun h hh hu _ => (hcall h hh hu).1,fun h hh hu _ => (hcall h hh hu).2⟩
 
 theorem Valid.consult (hF : Valid P T (ε/2/K/3) F)
     (hi : FinalTime.Instance P n m C T ε) (hk : 1 ≤ K)
     (hL : L = outputLog n m T (ε/2) K) (s : ∀ h : ℝ, Supply P h) :
     Handles P T ε K r L (Clock.consult F s) ∧
-      ∀ h, 0 < h → h ≤ T → Program.Printable (r L) (Clock.consult F s h).emit :=
+      ∀ h, 0 < h → h ≤ T → ∀ i, Program.Printable (r L) (Clock.consult F s h i).emit :=
   hF.consult_le hi hk hL.ge s
 
 end CoulombDynamics.Uniform.Clock

@@ -20,7 +20,7 @@ variable {n m g L a K : ℕ} {P : Parameters} {T ε δ : ℝ} {r : Overhead}
     {W β : Type} {mode : Picture}
 
 def ask (L a : ℕ) (F : Body W) (s : ∀ t : ℝ, Supply P t) (h : ℝ) : Request W :=
-  ((s h).time (L+7+a+1) |>.code.toNat,F h)
+  ((s h).time (L+7+a+1) |>.code.toNat,F h 0)
 
 theorem requests_schedule (L a : ℕ) (F : Body W) (s : ∀ t : ℝ, Supply P t)
     (gaps : List ℝ) (pos : ∀ h ∈ gaps, 0 < h) :
